@@ -1,7 +1,7 @@
 import { contactForm, person } from '../content';
 
-/** What the visitor leaves. These are the lines of the email that I get, with a link that opens the chat. */
-type Contact = { email: string } | { whatsapp: string; chat: string };
+/** What the visitor leaves. The script in google/contact-form.gs turns it into an email to me. */
+type Contact = { email: string } | { whatsapp: string };
 
 /** Understands the one field. Says what is wrong when it is neither an email address nor a full phone number. */
 export const readContact = (text: string): Contact | 'invalid' | 'noCode' => {
@@ -13,7 +13,7 @@ export const readContact = (text: string): Contact | 'invalid' | 'noCode' => {
     // Spaces, brackets, dashes, and the invisible marks that come along with a copied number
     .replace(/\(0\)|[\s()./\u2010-\u2015\u200e\u200f\u202a-\u202e\u2066-\u2069-]/g, '');
   const digits = /^(?:\+|00)([1-9]\d{7,14})$/.exec(number)?.[1];
-  if (digits) return { whatsapp: `+${digits}`, chat: `https://wa.me/${digits}` };
+  if (digits) return { whatsapp: `+${digits}` };
   return /^\d{6,15}$/.test(number) ? 'noCode' : 'invalid';
 };
 
@@ -65,17 +65,17 @@ export class Reach {
     this.sending = true;
     this.say('', contactForm.sending);
     try {
-      // Holds only the hidden field so far. People never see it, so whoever fills it in is a robot.
-      const body = new FormData(this.form);
-      body.set('subject', `${contactForm.subject} ${address}`);
-      for (const [name, value] of Object.entries(contact)) body.set(name, value);
+      // People never see this field, so whoever fills it in is a robot.
+      const trap = String(new FormData(this.form).get('_gotcha'));
       const answer = await fetch(contactForm.endpoint, {
         method: 'POST',
-        body,
-        headers: { Accept: 'application/json' },
+        // The same format as a plain HTML form. With any other the browser asks for permission first, and Google does not answer that.
+        body: new URLSearchParams({ ...contact, _gotcha: trap }),
         signal: AbortSignal.timeout(15_000),
       });
-      if (!answer.ok) throw new Error(`The form service answered ${answer.status}.`);
+      // When the script breaks, Google sends an error page, and mostly with status 200. That is no JSON, so it ends up below as well.
+      const { ok } = (await answer.json()) as { ok?: boolean };
+      if (!ok) throw new Error('The script did not take the message.');
       this.form.reset();
       this.say('done', contactForm.sent);
     } catch {

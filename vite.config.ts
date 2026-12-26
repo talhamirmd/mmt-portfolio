@@ -6,7 +6,7 @@ import { renderBody, renderHead, sourceComments } from './src/html/page.ts';
 /**
  * GitHub Pages cannot send security headers, so the policy sits in a meta tag.
  * Everything comes from this site: no CDNs, no trackers, no inline scripts or styles.
- * The one exception is the service that the contact form sends its message to.
+ * The one exception is my own Google script, which the contact form sends its message to. Google answers from a second address.
  */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'none'",
@@ -14,7 +14,7 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self'",
   "font-src 'self'",
   "img-src 'self'",
-  `connect-src 'self'${contactForm.endpoint && ` ${new URL(contactForm.endpoint).origin}`}`,
+  `connect-src 'self'${contactForm.endpoint && ` ${contactForm.endpoint} https://script.googleusercontent.com`}`,
   "worker-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",

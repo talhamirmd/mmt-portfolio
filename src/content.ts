@@ -220,12 +220,10 @@ export const contact = {
 /** The form on the contact page. Visitors leave an email address or a WhatsApp number, and I get an email about it. */
 export const contactForm = {
   /**
-   * The address of my form at formspree.io, for example 'https://formspree.io/f/abcdwxyz'. It is not a secret.
+   * The address of my script at script.google.com, see "Contact form" in README.md. It is not a secret.
    * While it is empty, nothing can be sent. The form then says so and shows my email address.
    */
-  endpoint: '',
-  /** Subject of the email that I get. The address or number of the visitor follows. */
-  subject: 'Portfolio: please contact',
+  endpoint: 'https://script.google.com/macros/s/AKfycbzCQ2xDOpL6PLSrFbHek-gT191QBkfWZ5n81TjUZ5b4O8tRmoKzPK8Hk7MqvffEnhI3hg/exec',
 
   question: 'Want me to reach you?',
   text: 'Give me your email or WhatsApp number and I will contact you.',

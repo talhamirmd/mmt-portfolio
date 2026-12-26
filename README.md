@@ -45,15 +45,17 @@ Almost everything is in [`src/content.ts`](src/content.ts): every word, link, da
 
 ### Contact form
 
-Visitors can leave an email address or a WhatsApp number, and [Formspree](https://formspree.io/) turns that into an email to me. To set it up:
+Visitors can leave an email address or a WhatsApp number, and I get an email about it. A site at GitHub Pages can not send email, so a small script in one of my Google accounts does it: [`google/contact-form.gs`](google/contact-form.gs). To set it up:
 
-1. Create a free account at [formspree.io/register](https://formspree.io/register) with the email address that should get the messages, and confirm it.
-2. Create a new form there and copy its endpoint. It looks like `https://formspree.io/f/abcdwxyz`.
-3. Put it into `contactForm.endpoint` in `src/content.ts`. The build adds it to the security policy by itself.
-4. Send yourself a test from the live site. If it fails, switch off the CAPTCHA under "Spam protection" in the settings of the form.
-5. Enter `talhamirmd.github.io` under "Restrict to Domain" there. Messages from other sites then go to the spam folder.
+1. Sign in at [script.google.com](https://script.google.com/) with a Google account that is **not** the one that gets the emails. Emails from an account to itself can miss the inbox, and then nothing tells me about them.
+2. Create a new project, replace everything in the editor with `google/contact-form.gs`, and save. `TO` at the top is the address that gets the emails.
+3. Choose **Deploy > New deployment > Web app** with **Execute as: Me** and **Who has access: Anyone**, and allow the script to send email. It needs no other permission.
+4. Copy the address of the web app. It looks like `https://script.google.com/macros/s/.../exec`. Put it into `contactForm.endpoint` in `src/content.ts`. The build adds it to the security policy by itself.
+5. Send yourself a test from the contact page.
 
-The free plan covers 50 messages a month. While `endpoint` is empty, the form can not send anything. It says so and shows my email address, so connect it before the site goes live.
+To change the script later, paste it again and choose **Deploy > Manage deployments > Edit** with a new version. The address then stays the same.
+
+The script sends at most 40 emails a day (`PER_DAY`). While `endpoint` is empty, the form can not send anything. It says so and shows my email address, so connect it before the site goes live.
 
 ### Blog
 
