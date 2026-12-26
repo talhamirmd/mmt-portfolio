@@ -1,11 +1,7 @@
 node_modules
-dist
+.next
+out
 .env*
 .DS_Store
 desktop.ini
 Thumbs.db
-
-# Only on this PC: a portable copy of Node.js, a file that starts the site with it, and the first version
-.tools
-start.cmd
-_first-version
